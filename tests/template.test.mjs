@@ -80,26 +80,29 @@ test("purchase keeps currency alongside revenue", () => {
     assert.equal(result.sent[0].payload.properties.revenue, "1299");
 });
 
-test("refunds, including partial refunds, are not deduplicated by order id", () => {
+test("a refund with the purchase's transaction id is a duplicate; one with its own id is sent", () => {
     const seen = new Set();
     track(
         "purchase",
         { transaction_id: "order1", value: 20, currency: "EUR" },
         { seen },
     );
-    for (const amount of [5, 3]) {
-        const result = track(
-            "refund",
-            { transaction_id: "order1", value: amount, currency: "EUR" },
-            { seen },
-        );
-        assert.equal(result.sent.length, 1);
-        assert.equal(
-            result.sent[0].payload.properties.revenue,
-            String(-amount * 100),
-        );
-        assert.equal(result.completed, 1);
-    }
+    const duplicate = track(
+        "refund",
+        { transaction_id: "order1", value: 5, currency: "EUR" },
+        { seen },
+    );
+    assert.equal(duplicate.sent.length, 0);
+    assert.equal(duplicate.completed, 1);
+
+    const own = track(
+        "refund",
+        { transaction_id: "refund1", value: 5, currency: "EUR" },
+        { seen },
+    );
+    assert.equal(own.sent.length, 1);
+    assert.equal(own.sent[0].payload.properties.revenue, "-500");
+    assert.equal(own.completed, 1);
 });
 
 test("duplicate purchase completes successfully without a second send", () => {

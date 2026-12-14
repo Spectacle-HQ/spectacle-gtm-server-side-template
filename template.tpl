@@ -1002,10 +1002,9 @@ function handleTrack() {
   if (data.useGA4EcomData) {
     const transactionId = getEventData('transaction_id');
     if (transactionId) {
-      // Only purchases are unique by order id. Refunds can repeat for partial
-      // amounts. A server event has no cookie to remember them in, so there
-      // Spectacle de-duplicates on the id alone.
-      if (eventName === 'purchase' && !IS_SERVER_EVENT) {
+      // Don't send duplicate transactions. A server event has no cookie to
+      // remember them in, so there Spectacle de-duplicates on the id alone.
+      if (!IS_SERVER_EVENT) {
         if (hasTransactionId(transactionId)) {
           data.gtmOnSuccess();
           return;
