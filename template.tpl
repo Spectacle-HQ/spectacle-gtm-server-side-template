@@ -145,6 +145,22 @@ ___TEMPLATE_PARAMETERS___
     ]
   },
   {
+    "type": "CHECKBOX",
+    "name": "anonymizeIp",
+    "displayName": "Visitor ip",
+    "checkboxText": "Anonymize the visitor\u0027s ip",
+    "help": "Stores the visitor\u0027s ip with its last part removed. Turn this off only when a connected ad platform matches visitors by their full ip, such as a connected TV network. Spectacle Lens keeps the full ip either way.",
+    "simpleValueType": true,
+    "defaultValue": true,
+    "enablingConditions": [
+      {
+        "paramName": "methodType",
+        "paramValue": "page",
+        "type": "EQUALS"
+      }
+    ]
+  },
+  {
     "type": "GROUP",
     "name": "advanced",
     "displayName": "Advanced Configuration",
@@ -830,6 +846,7 @@ function buildBasePayload(method) {
     },
     ip: getRemoteAddress(),
     lens: data.lensEnabled,
+    anonymizeIp: data.anonymizeIp,
     userId: userId,
     anonymousId: anonymousId,
     writeKey: data.workspaceId,
